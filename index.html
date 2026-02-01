@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TABUNGAN KELUARGA RAHARYO</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #00ffa3;
+            --bg: #050505;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --danger: #ff4d4d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background: var(--bg);
+            background-image: radial-gradient(circle at top right, #002e1d, transparent);
+            color: white; font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh; display: flex; justify-content: center;
+        }
+
+        .container { width: 100%; max-width: 480px; padding: 25px; }
+
+        /* BRANDING */
+        .brand { text-align: center; margin: 40px 0; }
+        .brand h1 { font-family: 'JetBrains Mono'; font-size: 1.2rem; color: var(--primary); letter-spacing: 3px; line-height: 1.4; }
+        .brand p { opacity: 0.4; font-size: 0.7rem; letter-spacing: 2px; margin-top: 5px; }
+
+        /* USER SELECTION */
+        .user-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .user-card {
+            background: var(--glass); border: 1px solid var(--border);
+            padding: 30px 15px; border-radius: 28px; text-align: center;
+            cursor: pointer; transition: 0.3s;
+        }
+        .user-card:active { transform: scale(0.95); border-color: var(--primary); }
+        .user-card i { font-size: 2.2rem; color: var(--primary); margin-bottom: 12px; display: block; }
+
+        /* PIN SCREEN */
+        #login-gate { display: none; text-align: center; padding-top: 40px; }
+        .pin-dots { font-size: 3rem; letter-spacing: 15px; color: var(--primary); font-family: 'JetBrains Mono'; margin: 20px 0; height: 60px; }
+        .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; max-width: 320px; margin: 0 auto; }
+        .num-btn { 
+            background: var(--glass); border: 1px solid var(--border); color: white;
+            padding: 22px; border-radius: 24px; font-size: 1.4rem; cursor: pointer;
+            font-family: 'JetBrains Mono';
+        }
+        .num-btn:active { background: var(--primary); color: #000; }
+
+        /* MAIN APP */
+        #app { display: none; }
+        .wallet {
+            background: linear-gradient(135deg, #00ffa3, #007a4d); color: #000;
+            padding: 35px 25px; border-radius: 35px; margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 255, 163, 0.2);
+        }
+        .wallet h2 { font-size: 2.4rem; font-family: 'JetBrains Mono'; margin-top: 5px; }
+
+        .pocket-item {
+            background: var(--glass); border: 1px solid var(--border);
+            padding: 20px; border-radius: 25px; margin-bottom: 15px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .p-info h4 { font-size: 0.7rem; opacity: 0.4; text-transform: uppercase; margin-bottom: 3px; }
+        .p-info p { font-size: 1.2rem; font-weight: 800; color: var(--primary); font-family: 'JetBrains Mono'; }
+
+        .btn-act { width: 45px; height: 45px; border-radius: 15px; border: none; cursor: pointer; margin-left: 8px; font-size: 1.1rem; }
+        .btn-add { background: var(--primary); color: #000; }
+        .btn-sub { background: #222; color: #fff; }
+
+        .floating-add {
+            position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px;
+            background: var(--primary); color: #000; border-radius: 20px; border: none;
+            font-size: 1.5rem; box-shadow: 0 10px 20px rgba(0, 255, 163, 0.3); cursor: pointer;
+        }
+
+        #loader {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: #fff; color: #000; padding: 10px 25px; border-radius: 50px;
+            font-weight: 800; display: none; z-index: 9999; font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">SINKRONISASI DATA...</div>
+
+    <div class="container">
+        <div id="user-selector">
+            <div class="brand">
+                <h1>TABUNGAN<br>KELUARGA RAHARYO</h1>
+                <p>PRIVATE SECURE SYSTEM</p>
+            </div>
+            <div class="user-grid">
+                <div class="user-card" onclick="selectUser('Ayah')"><i class="fas fa-user-tie"></i><h3>AYAH</h3></div>
+                <div class="user-card" onclick="selectUser('Mamah')"><i class="fas fa-user-graduate"></i><h3>MAMAH</h3></div>
+                <div class="user-card" onclick="selectUser('Ardi')"><i class="fas fa-user-astronaut"></i><h3>ARDI</h3></div>
+                <div class="user-card" onclick="selectUser('Anggit')"><i class="fas fa-user-ninja"></i><h3>ANGGIT</h3></div>
+            </div>
+        </div>
+
+        <div id="login-gate">
+            <h2 id="login-title" style="color:var(--primary)">LOGIN</h2>
+            <div class="pin-dots" id="pin-dots">____</div>
+            <div class="numpad">
+                <script>
+                    for(let i=1; i<=9; i++) document.write(`<button class="num-btn" onclick="press('${i}')">${i}</button>`);
+                </script>
+                <button class="num-btn" onclick="clearPin()" style="color:var(--danger)">C</button>
+                <button class="num-btn" onclick="press('0')">0</button>
+                <button class="num-btn" style="color:var(--primary)" onclick="verify()"><i class="fas fa-check"></i></button>
+            </div>
+        </div>
+
+        <div id="app">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 id="user-display" style="font-size: 0.8rem; color: var(--primary);">USER</h3>
+                <button onclick="location.reload()" style="background:none; border:none; color:var(--danger); font-weight:800;">LOGOUT</button>
+            </div>
+
+            <div class="wallet">
+                <p>TOTAL KESELURUHAN</p>
+                <h2 id="grand-total">Rp 0</h2>
+            </div>
+
+            <div id="pocket-list"></div>
+        </div>
+    </div>
+
+    <button id="add-btn" class="floating-add" style="display:none;" onclick="addPocket()"><i class="fas fa-plus"></i></button>
+
+    <form id="f-spree" action="https://formspree.io/f/mkoznrob" method="POST" style="display:none;">
+        <input type="text" name="User" id="f-user">
+        <input type="text" name="Pocket" id="f-pocket">
+        <input type="text" name="Amount" id="f-amount">
+        <input type="text" name="Status" id="f-status">
+        <input type="text" name="Balance" id="f-total">
+    </form>
+
+    <script>
+        const WA_TARGET = "6281292035617"; 
+        const USERS = { 'Ayah': '1702', 'Mamah': '1404', 'Ardi': '2708', 'Anggit': '0809' };
+
+        let activeUser = "";
+        let activePin = "";
+        let data = [];
+
+        function selectUser(u) {
+            activeUser = u;
+            document.getElementById('user-selector').style.display = 'none';
+            document.getElementById('login-gate').style.display = 'block';
+            document.getElementById('login-title').innerText = "HELLO " + u.toUpperCase();
+        }
+
+        function press(n) {
+            if(activePin.length < 4) {
+                activePin += n;
+                document.getElementById('pin-dots').innerText = "*".repeat(activePin.length).padEnd(4, "_");
+            }
+        }
+
+        function clearPin() {
+            activePin = "";
+            document.getElementById('pin-dots').innerText = "____";
+        }
+
+        function verify() {
+            if(activePin === USERS[activeUser]) {
+                document.getElementById('login-gate').style.display = 'none';
+                document.getElementById('app').style.display = 'block';
+                document.getElementById('add-btn').style.display = 'block';
+                document.getElementById('user-display').innerText = activeUser.toUpperCase() + "'S VAULT";
+                load();
+            } else { alert("PIN SALAH!"); clearPin(); }
+        }
+
+        function load() {
+            data = JSON.parse(localStorage.getItem('raharyo_v4_' + activeUser)) || [];
+            render();
+        }
+
+        function render() {
+            const list = document.getElementById('pocket-list');
+            list.innerHTML = "";
+            let total = 0;
+
+            data.forEach((p, i) => {
+                total += Number(p.bal);
+                list.innerHTML += `
+                    <div class="pocket-item">
+                        <div class="p-info">
+                            <h4>${p.name}</h4>
+                            <p>Rp ${Number(p.bal).toLocaleString('id-ID')}</p>
+                        </div>
+                        <div style="display:flex;">
+                            <button class="btn-act btn-add" onclick="update(${i}, 'add')"><i class="fas fa-plus"></i></button>
+                            <button class="btn-act btn-sub" onclick="update(${i}, 'sub')"><i class="fas fa-minus"></i></button>
+                            <button onclick="del(${i})" style="background:none; border:none; color:#444; margin-left:8px;"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('grand-total').innerText = "Rp " + total.toLocaleString('id-ID');
+            localStorage.setItem('raharyo_v4_' + activeUser, JSON.stringify(data));
+        }
+
+        function addPocket() {
+            const n = prompt("Nama Tabungan Baru:");
+            if(n) { data.push({ name: n, bal: 0 }); render(); }
+        }
+
+        function update(i, type) {
+            const amt = prompt("Masukkan Nominal Uang:");
+            if(amt && !isNaN(amt)) {
+                const val = Number(amt);
+                // PERBAIKAN LOGIKA MATEMATIKA (+) DAN (-)
+                if(type === 'add') {
+                    data[i].bal = Number(data[i].bal) + val;
+                } else {
+                    data[i].bal = Number(data[i].bal) - val;
+                }
+                
+                render();
+                sync(data[i].name, val, type, data[i].bal);
+            }
+        }
+
+        function del(i) { if(confirm("Hapus kantong?")) { data.splice(i, 1); render(); } }
+
+        async function sync(name, amt, type, current) {
+            document.getElementById('loader').style.display = "block";
+            
+            // EMAIL
+            document.getElementById('f-user').value = activeUser;
+            document.getElementById('f-pocket').value = name;
+            document.getElementById('f-amount').value = "Rp " + amt.toLocaleString('id-ID');
+            document.getElementById('f-status').value = type === 'add' ? "MASUK (+)" : "KELUAR (-)";
+            document.getElementById('f-total').value = "Rp " + current.toLocaleString('id-ID');
+
+            try {
+                await fetch(document.getElementById('f-spree').action, {
+                    method: 'POST',
+                    body: new FormData(document.getElementById('f-spree')),
+                    headers: { 'Accept': 'application/json' }
+                });
+            } catch (e) {}
+
+            document.getElementById('loader').style.display = "none";
+
+            // WA
+            const msg = `*TABUNGAN KELUARGA RAHARYO*%0A--------------------------%0A👤 *User:* ${activeUser}%0A📁 *Kantong:* ${name}%0A💰 *Nominal:* Rp ${amt.toLocaleString('id-ID')}%0A📝 *Status:* ${type === 'add' ? 'MENABUNG (+)' : 'TARIK SALDO (-)'}%0A--------------------------%0A📊 *Saldo Akhir:* Rp ${current.toLocaleString('id-ID')}`;
+            window.location.href = `https://wa.me/${WA_TARGET}?text=${msg}`;
+        }
+    </script>
+</body>
+</html>
